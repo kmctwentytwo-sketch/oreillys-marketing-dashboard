@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta Ads SOP</title>
+<meta name="claude:search" content="An interactive step-by-step SOP for building Meta (Facebook and Instagram) ads from scratch, from business portfolio and pixel setup through campaign, ad set and ad build to launch and scaling. Readers tick checklist items, track progress on a route map of 12 steps, and use built-in budget, naming and UTM calculators. Styled like an engineering datasheet in cobalt and white.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a how-to SOP people follow while clicking through Ads Manager
+   IDEA an engineering build sheet: numbered stations on a route, each with a checklist you sign off
+   PICTURE the 12-station route map across four phases, filling as items are ticked, next station lit
+   COLOUR cobalt title strip, white panels, pale cobalt zones, black ink, orange marks "next"
+   TYPE Space Grotesk 600 display + Inter text
+   LAYOUT laptop: strip with title + progress, route map of 4 phase columns, then step sheets with checklist left and tool right; phone: stacked, 2-up map */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e9edff);--mut:light-dark(#4a5170,#a3abc9);--zone:light-dark(#eef2ff,#10162b);--pan:light-dark(#ffffff,#131a33);--line:light-dark(#d5dcf5,#27304f);--co:light-dark(#1240e0,#5b7cff);--strip:#1240e0;--hot:light-dark(#e2470f,#ff7a45);--ok:light-dark(#1240e0,#7d97ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:#fff}
+.strip .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+.strip h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+.strip p{margin:14px 0 0;max-width:60ch;color:#dfe6ff}
+.meter{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:18px}
+.meter b{font:600 clamp(40px,6vw,64px)/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.meter small{font-size:15px;color:#dfe6ff;margin-left:6px}
+.bar{height:10px;background:rgba(255,255,255,.2);border-radius:5px;margin:14px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .4s}
+.meter .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--co)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.strip .btn{background:#fff;color:#1240e0;border:0}
+.strip .ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+.map{background:var(--zone)}
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ph{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:16px}
+.ph h2{font-size:20px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ph h2 span{font:500 13px Inter,sans-serif;color:var(--mut);white-space:nowrap}
+.ph ol{list-style:none;margin:14px 0 0;padding:0;position:relative}
+.ph ol::before{content:"";position:absolute;left:21px;top:22px;bottom:22px;width:2px;background:var(--line)}
+.st{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:4px 6px;border:0;background:none;color:var(--ink);font:500 15px Inter,sans-serif;text-align:left;cursor:pointer;border-radius:8px}
+.st:hover{background:var(--zone)}
+.st em{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--pan);font:600 14px "Space Grotesk",sans-serif;font-style:normal;color:var(--mut)}
+.st small{display:block;font-size:13px;color:var(--mut)}
+.st.part em{border-color:var(--co);color:var(--co)}
+.st.done em{background:var(--co);border-color:var(--co);color:#fff}
+.st.next em{border-color:var(--hot);color:var(--hot);box-shadow:0 0 0 5px color-mix(in srgb,var(--hot) 22%,transparent)}
+.st.next{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-size:14px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid var(--line)}
+.legend .l2::before{background:var(--co);border-color:var(--co)}.legend .l3::before{border-color:var(--hot)}
+.steps{display:grid;gap:22px}
+.sheet{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--pan)}
+.sh{display:flex;gap:16px;align-items:center;padding:16px 20px;background:var(--zone);border-bottom:1px solid var(--line)}
+.sh .num{flex:none;width:48px;height:48px;border-radius:10px;background:var(--co);color:#fff;display:grid;place-items:center;font:600 22px "Space Grotesk",sans-serif}
+.sheet.done .num{background:var(--ink);color:var(--bg)}
+.sh h3{font-size:clamp(22px,2.6vw,28px)}
+.sh p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.sh .cnt{margin-left:auto;font:600 15px "Space Grotesk",sans-serif;white-space:nowrap;color:var(--co)}
+.sb{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;padding:20px}
+.sb.solo{grid-template-columns:minmax(0,1fr)}
+.sb.solo>div{max-width:860px}
+.why{margin:0 0 12px;font-size:16px}
+.ck{list-style:none;margin:0;padding:0}
+.ck li{border-top:1px solid var(--line)}
+.ck label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}
+.ck input{flex:none;appearance:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--mut);border-radius:5px;background:var(--pan);cursor:pointer;display:grid;place-items:center}
+.ck input:checked{background:var(--co);border-color:var(--co)}
+.ck input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ck input:checked+span{color:var(--mut);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mut) 50%,transparent)}
+.warn{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--hot);background:color-mix(in srgb,var(--hot) 8%,var(--pan));font-size:15px}
+.warn b{color:var(--hot)}
+.tool{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:16px;align-self:start}
+.tool h4{margin:0 0 4px;font:600 18px "Space Grotesk",sans-serif}
+.tool .note{margin:0 0 12px;font-size:13px;color:var(--mut)}
+.fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fl label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.fl .w{grid-column:1/-1}
+input[type=text],input[type=number],select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--pan);color:var(--ink);width:100%}
+.out{margin-top:14px;display:grid;gap:8px}
+.kv{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.kv b{font:600 18px "Space Grotesk",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kv.big b{font-size:26px;color:var(--co)}
+.verdict{font-size:14px;margin:6px 0 0}
+.code{display:block;background:var(--pan);border:1px solid var(--line);border-radius:7px;padding:10px;font:14px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.cprow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mut)}
+.cprow .btn{min-height:36px;font-size:14px;padding:0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 14px Inter,sans-serif;color:var(--mut)}
+td:first-child{font-weight:600}
+.ref{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.ref h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
+.ref section{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:20px}
+.ref .full{grid-column:1/-1}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details p{margin:8px 0 4px;color:var(--ink)}
+.foot{font-size:14px;color:var(--mut)}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}
+@media(max-width:1000px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.sb{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.strip .wrap{grid-template-columns:minmax(0,1fr)}.ref{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.phases{gap:10px}.ph{padding:12px}.st{font-size:14px;gap:8px}.st small{display:none}.ph ol::before{left:19px}.st em{width:28px;height:28px}.sh{padding:14px}.sb{padding:14px}.fl{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-weight:500;text-align:left}}
+@media(max-width:420px){.phases{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band strip">
+  <div class="wrap">
+    <div>
+      <h1>Build Meta ads from scratch</h1>
+      <p>A 12-step operating procedure, from an empty account to a campaign you can scale. Work top to bottom, tick each item as you do it in Ads Manager, and your progress is saved in this browser.</p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div><b id="pDone">0</b><small id="pOf">of 12 steps complete</small></div>
+      <div class="bar"><i id="pBar"></i></div>
+      <div class="row"><button class="btn" id="goNext">Go to next step</button><button class="btn ghost" id="reset">Reset ticks</button></div>
+    </div>
+  </div>
+</header>
+
+<section class="band map" aria-label="Route map">
+  <div class="wrap">
+    <div class="phases" id="phases"></div>
+    <div class="legend"><span class="l1">Not started</span><span class="l2">Complete</span><span class="l3">Next up</span></div>
+  </div>
+</section>
+
+<main class="band">
+  <div class="wrap steps" id="steps"></div>
+</main>
+
+<section class="band map" aria-label="Reference">
+  <div class="wrap ref">
+    <section class="full">
+      <h2>Creative specs at a glance</h2>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Placement</th><th>Ratio</th><th>Size</th><th>Keep in mind</th></tr></thead>
+        <tbody>
+          <tr><td>Facebook &amp; Instagram feed</td><td>4:5</td><td>1080×1350</td><td>Tallest ratio feeds allow; takes the most screen. 1:1 also works.</td></tr>
+          <tr><td>Stories</td><td>9:16</td><td>1080×1920</td><td>Leave about 14% (≈250px) clear at top and bottom for the profile bar and CTA.</td></tr>
+          <tr><td>Reels</td><td>9:16</td><td>1080×1920</td><td>Keep text out of the top ~14% and bottom ~35%, where captions and buttons sit.</td></tr>
+          <tr><td>Carousel</td><td>1:1 or 4:5</td><td>1080×1080</td><td>2–10 cards; first card must stand alone as the hook.</td></tr>
+          <tr><td>Video length</td><td>Any</td><td>Under 15s ideal</td><td>Hook in 3 seconds, captions on, brand early. Longer works for proven stories.</td></tr>
+          <tr><td>Primary text</td><td>n/a</td><td>~125 characters</td><td>Shown before "See more" in feed. Headline: aim under 40 characters.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2>Metrics that matter</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Metric</th><th>What it tells you</th></tr></thead>
+        <tbody>
+          <tr><td>Cost per result</td><td>The number your goal is set against. Compare with break-even CPA.</td></tr>
+          <tr><td>ROAS</td><td>Purchase value ÷ spend. Only reliable when Purchase passes value.</td></tr>
+          <tr><td>CPM</td><td>Cost of 1,000 impressions: auction competition and audience price.</td></tr>
+          <tr><td>Link CTR</td><td>Does the creative earn the click? Low CTR means hook or offer problem.</td></tr>
+          <tr><td>Hook rate</td><td>3-second video plays ÷ impressions. Is the opening stopping thumbs?</td></tr>
+          <tr><td>Frequency</td><td>Average times each person saw it. Rising with falling CTR means fatigue.</td></tr>
+          <tr><td>Conversion rate</td><td>Results ÷ link clicks. Low with good CTR points at the landing page.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2>When things go wrong</h2>
+      <details open><summary>Ad rejected</summary><p>Read the reason in Account Quality. Common causes: personal attributes ("Are you struggling with…"), before/after claims, too-good-to-be-true promises, or a landing page that doesn't match. Fix and resubmit, or request a review if you think it's a mistake.</p></details>
+      <details><summary>Learning limited</summary><p>The ad set can't reach about 50 results a week. Combine ad sets, raise budget, widen the audience, or optimise for an earlier event such as AddToCart.</p></details>
+      <details><summary>Not delivering or barely spending</summary><p>Check payment and account status, a cost per result goal or bid cap set too low, an audience that's too narrow, or overlapping ad sets competing with each other.</p></details>
+      <details><summary>Clicks but no sales</summary><p>Test the purchase path yourself on mobile. Check page speed, price shock, shipping costs and whether the page continues the ad's promise. Confirm Purchase fires in Test Events.</p></details>
+      <details><summary>Costs rising week on week</summary><p>Look at frequency and CTR by ad. If creative is fatiguing, launch new concepts. If CPM is rising for everyone (Q4, holidays), adjust targets for the season.</p></details>
+    </section>
+  </div>
+</section>
+
+<footer class="band foot">
+  <div class="wrap">
+    <span>Ads Manager renames menus often; labels here match the interface as of December 2026. Figures in the calculators are examples to replace with your own.</span>
+  </div>
+</footer>
+
+<script>
+{
+const P=[
+{n:'Foundation',t:'1–2 hrs',s:[
+ {id:'portfolio',t:'Create your business portfolio',k:'Business portfolio',w:'Pages, ad accounts, pixels and people all live in one container your business owns, not on someone\'s personal profile.',i:[
+  'Go to business.facebook.com and create a business portfolio with your legal business name and a work email',
+  'Turn on two-factor authentication for every admin in Security Centre',
+  'Add a second trusted admin so you can never be locked out',
+  'Add your Facebook Page under Accounts → Pages (create one first if you need to)',
+  'Connect your Instagram professional account under Accounts → Instagram accounts'],
+  x:'Don\'t run business ads from a personal ad account. If that profile is restricted, your ads, history and pixel go with it.'},
+ {id:'account',t:'Set up the ad account',k:'Ad account',w:'This is where billing, reporting and every campaign sit. Two settings here are permanent.',i:[
+  'In business settings go to Accounts → Ad accounts → Add → Create a new ad account',
+  'Pick time zone and currency to match your store. Neither can be changed later',
+  'Assign yourself and your team, with full control or a narrower role',
+  'Add a payment method under Billing & payments',
+  'Set an account spending limit as a safety net while you learn'],
+  x:'A time zone that differs from your store means "yesterday" in Ads Manager and in your sales reports cover different hours.'},
+ {id:'tracking',t:'Install the pixel and Conversions API',k:'Tracking',w:'Meta optimises toward the events it can see. If tracking is wrong, the algorithm learns from noise and reports the wrong ROAS.',i:[
+  'In Events Manager choose Connect data → Web to create a dataset (your pixel)',
+  'Use a partner integration if you have one (Shopify, WooCommerce, Wix, Google Tag Manager): it sets up the pixel and Conversions API together',
+  'Confirm the standard events fire: PageView, ViewContent, AddToCart, InitiateCheckout, Purchase or Lead',
+  'Check that Purchase sends value and currency',
+  'Test with the Test Events tab and the Meta Pixel Helper extension, and confirm browser and server events are deduplicated',
+  'Aim for an Event Match Quality of 6 or higher on your main event'],
+  x:'Duplicate Purchase events (pixel plus server without a shared event ID) will double your reported sales and ROAS.'},
+ {id:'domain',t:'Verify your domain and check account health',k:'Domain & health',w:'Verification proves you own the site you send traffic to and lets you control how its events are used.',i:[
+  'Go to Brand safety → Domains → Add, then verify with a DNS TXT record or a meta tag',
+  'If Events Manager asks you to configure web events for the domain, rank Purchase (or Lead) highest',
+  'Open Account Quality and clear any restrictions before you build',
+  'Read Meta\'s Advertising Standards for your category, especially for health, finance, alcohol or supplements']}
+]},
+{n:'Strategy',t:'1–3 hrs',s:[
+ {id:'goal',t:'Set the goal and the budget',k:'Goal & budget',tool:'budget',w:'Decide what a customer is worth before you spend, so you know a good result from a bad one.',i:[
+  'Write one goal with a number in it, for example "sales at under $20 CPA" or "200 leads in January"',
+  'Work out your break-even CPA and ROAS from order value and margin (calculator)',
+  'Fund each ad set for about 50 optimisation events a week, or optimise for an earlier event you can afford',
+  'Commit to a test length of at least 7 days before you judge results']},
+ {id:'audience',t:'Define the audience and the offer',k:'Audience & offer',w:'Today\'s targeting is mostly done by the creative. Your job is to know who it\'s for and give the algorithm good signals.',i:[
+  'Describe the buyer in one sentence: who they are, the problem, and what makes them buy now',
+  'Choose one offer per campaign: price, bundle, free shipping or a lead magnet',
+  'Build custom audiences: website visitors (30 and 180 days), customer list, video viewers, Facebook and Instagram engagers',
+  'Build an exclusion audience of recent purchasers (for example the last 30 days)',
+  'Plan the split: new accounts usually put about 80% into broad prospecting and 20% into retargeting']},
+ {id:'creative',t:'Brief and produce the creative',k:'Creative',w:'Creative is the biggest lever you control. Different angles find different buyers.',i:[
+  'Plan 3 to 5 distinct concepts (angles), not five versions of one idea',
+  'Open with a hook in the first 3 seconds or first line: the problem, the result, or a pattern break',
+  'Export every asset in 4:5 (1080×1350) and 9:16 (1080×1920)',
+  'Keep text, logos and buttons out of the Reels safe zones (top ~14%, bottom ~35%)',
+  'Add captions to every video, since most people watch on mute',
+  'Write 2 or 3 primary texts and headlines per concept'],
+  x:'Polished studio ads often lose to native, phone-shot video, creator content and reviews. Test both.'}
+]},
+{n:'Build',t:'about 1 hr',s:[
+ {id:'campaign',t:'Create the campaign',k:'Campaign',tool:'name',obj:true,w:'The campaign sets what Meta is trying to get you. Pick the objective that matches the action you actually want.',i:[
+  'In Ads Manager click Create and choose the objective that matches your goal (table below)',
+  'Choose Advantage+ setup (Meta automates audience, placements and budget) or manual setup for more control',
+  'Declare a Special Ad Category if you advertise credit or financial products, employment, housing, or social issues and politics',
+  'Use Advantage+ campaign budget to let Meta move spend between ad sets, or set budgets per ad set while you test',
+  'Name it with a consistent convention (builder)']},
+ {id:'adset',t:'Configure the ad set',k:'Ad set',w:'The ad set decides who sees the ads, where, how much you spend and what counts as a result.',i:[
+  'Conversion location: Website, or Instant forms, Messaging, Calls or App',
+  'Performance goal: maximise number of conversions, or value once Purchase sends value',
+  'Select your dataset and the conversion event: Purchase for sales, Lead for leads',
+  'Bid strategy: start with highest volume; add a cost per result goal only once you know your real CPA',
+  'Audience: set locations and minimum age, use Advantage+ audience, and add custom audiences as suggestions',
+  'Exclude recent purchasers from prospecting',
+  'Placements: Advantage+ placements',
+  'Attribution: keep the default 7-day click, 1-day view unless you have a reason not to',
+  'Set the budget, a start date, and an end date or calendar reminder for tests']},
+ {id:'ads',t:'Build the ads',k:'Ads',tool:'utm',w:'Each ad is one creative plus copy, a call to action and a tracked link.',i:[
+  'Identity: choose your Facebook Page and Instagram account',
+  'Format: single image or video, carousel, or collection',
+  'Upload 4:5 and 9:16 versions and use placement customisation so each placement gets the right crop',
+  'Primary text: lead with the hook, since about 125 characters show before "See more"',
+  'Write a short benefit-led headline and pick a CTA button that matches the action (Shop now, Sign up, Learn more)',
+  'Send traffic to the most relevant landing page and paste in your URL parameters (builder)',
+  'Review Advantage+ creative enhancements and switch off any that clash with your brand',
+  'Under Tracking, confirm your dataset is selected',
+  'Load 3 to 6 ads per ad set']}
+]},
+{n:'Launch',t:'ongoing',s:[
+ {id:'qa',t:'QA and publish',k:'QA & publish',w:'Ten minutes of checking now avoids paying for broken links and cropped ads.',i:[
+  'Preview every placement (Feed, Stories, Reels) and check nothing is cropped or covered',
+  'Click every link: the page loads fast on mobile and matches the ad\'s offer',
+  'Proofread copy, prices and dates',
+  'Confirm budget, schedule and end date one more time',
+  'Publish. Review usually finishes within 24 hours',
+  'If an ad is rejected, read the reason, fix it, or request a review in Account Quality']},
+ {id:'scale',t:'Learn, read and scale',k:'Optimise & scale',w:'The first week is for learning. After that, cut losers, feed winners, and keep new creative coming.',i:[
+  'Leave ad sets alone for 3 to 7 days while they show "Learning": budget, targeting and creative edits restart it',
+  'Save a column preset: spend, results, cost per result, ROAS, CPM, link CTR, link CPC, frequency, hook rate',
+  'Turn off ads that have spent about twice your target CPA with no conversion',
+  'Scale winners gradually: raise budget about 20% every 2 to 3 days, or duplicate into a new campaign',
+  'Refresh creative when frequency climbs and CTR falls week on week',
+  'Hold a weekly review: what worked, what to test next, one change at a time'],
+  x:'Big budget jumps, daily tinkering and pausing for a week all reset learning and usually raise costs.'}
+]}];
+
+const OBJ=[['Awareness','Reach as many people as possible, cheaply. Brand launches, local reach.'],['Traffic','Clicks to a site or app. Content and early audience building, not sales.'],['Engagement','Video views, post engagement, messages, calls.'],['Leads','Forms, sign-ups and enquiries, on Meta (Instant forms) or your site.'],['App promotion','Installs and in-app actions.'],['Sales','Purchases and other conversions on your site, app or in chat. The default for e-commerce.']];
+
+const S=P.flatMap((p,pi)=>p.s.map(s=>({...s,ph:p.n,pi})));
+S.forEach((s,i)=>s.no=i+1);
+let st={};
+try{st=JSON.parse(localStorage.getItem('metaAdsSOP.v1')||'{}')}catch(e){st={}}
+const save=()=>{try{localStorage.setItem('metaAdsSOP.v1',JSON.stringify(st))}catch(e){}};
+const cnt=s=>s.i.filter((_,j)=>st[s.id+':'+j]).length;
+
+const tools={
+budget:`<div class="tool"><h4>Budget and break-even calculator</h4><p class="note">Example figures; replace them with your own.</p>
+<div class="fl"><label>Average order value ($)<input type="number" id="bAov" value="60" min="0"></label><label>Gross margin (%)<input type="number" id="bMar" value="45" min="1" max="100"></label>
+<label>Target CPA ($)<input type="number" id="bCpa" value="20" min="1"></label><label>Ad sets running<input type="number" id="bSets" value="2" min="1"></label></div>
+<div class="out"><div class="kv"><span>Break-even CPA</span><b id="oBe"></b></div><div class="kv"><span>Break-even ROAS</span><b id="oBr"></b></div><div class="kv"><span>ROAS at your target CPA</span><b id="oTr"></b></div>
+<div class="kv big"><span>Daily budget per ad set to exit learning (≈50 results/week)</span><b id="oDay"></b></div><div class="kv"><span>Lean test budget per ad set (≈10 results/week)</span><b id="oLean"></b></div><div class="kv"><span>Monthly spend at full budget, all ad sets</span><b id="oMon"></b></div>
+<p class="verdict" id="oV"></p></div></div>`,
+name:`<div class="tool"><h4>Naming convention builder</h4><p class="note">Consistent names make reports filterable and feed your UTM tags.</p>
+<div class="fl"><label>Brand or market<input type="text" id="nB" value="NOVA-US"></label><label>Objective<select id="nO">${OBJ.map(o=>`<option${o[0]=='Sales'?' selected':''}>${o[0]}</option>`).join('')}</select></label>
+<label>Audience<input type="text" id="nA" value="Broad"></label><label>Offer<input type="text" id="nF" value="Winter sale"></label>
+<label>Concept<input type="text" id="nC" value="Unboxing"></label><label>Format<select id="nT"><option>Video</option><option>Image</option><option>Carousel</option><option>Collection</option></select></label></div>
+<div class="out"><div><small>Campaign</small><code class="code" id="nOut1"></code></div><div><small>Ad set</small><code class="code" id="nOut2"></code></div><div><small>Ad</small><code class="code" id="nOut3"></code></div></div>
+<div class="cprow"><span id="nMsg"></span><button class="btn" id="nCopy">Copy all three</button></div></div>`,
+utm:`<div class="tool"><h4>URL parameter builder</h4><p class="note">Paste the result into the ad's URL parameters field. Curly-brace values are filled in by Meta automatically.</p>
+<div class="fl"><label class="w">Landing page<input type="text" id="uU" value="https://example.com/collections/winter"></label><label>utm_source<input type="text" id="uS" value="facebook"></label><label>utm_medium<input type="text" id="uM" value="paid_social"></label>
+<label>utm_campaign<input type="text" id="uC" value="{{campaign.name}}"></label><label>utm_content<input type="text" id="uN" value="{{ad.name}}"></label><label class="w">utm_term<input type="text" id="uT" value="{{adset.name}}"></label></div>
+<div class="out"><div><small>URL parameters</small><code class="code" id="uOut"></code></div><div><small>Full link preview</small><code class="code" id="uFull"></code></div></div>
+<div class="cprow"><span id="uMsg"></span><button class="btn" id="uCopy">Copy parameters</button></div></div>`};
+
+const objTable=`<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Objective</th><th>Use it when you want</th></tr></thead><tbody>${OBJ.map(o=>`<tr><td>${o[0]}</td><td>${o[1]}</td></tr>`).join('')}</tbody></table></div>`;
+
+document.getElementById('steps').innerHTML=S.map(s=>`<article class="sheet" id="${s.id}"><div class="sh"><div class="num">${s.no}</div><div><h3>${s.t}</h3><p>${s.ph} phase</p></div><div class="cnt" id="c-${s.id}"></div></div>
+<div class="sb${s.tool?'':' solo'}"><div><p class="why">${s.w}</p><ul class="ck">${s.i.map((t,j)=>`<li><label><input type="checkbox" data-k="${s.id}:${j}"><span>${t}</span></label></li>`).join('')}</ul>${s.x?`<p class="warn"><b>Watch out.</b> ${s.x}</p>`:''}${s.obj?objTable:''}</div>${s.tool?tools[s.tool]:''}</div></article>`).join('');
+
+const ph=document.getElementById('phases');
+const drawMap=()=>{
+ const next=S.find(s=>cnt(s)<s.i.length);
+ ph.innerHTML=P.map((p,pi)=>`<div class="ph"><h2>${p.n}<span>${p.t}</span></h2><ol>${S.filter(s=>s.pi==pi).map(s=>{const c=cnt(s),d=c==s.i.length;const cls=d?'done':(next&&next.id==s.id?'next':(c?'part':''));return `<li><button class="st ${cls}" data-go="${s.id}"><em>${d?'✓':s.no}</em><span>${s.k}<small>${c} of ${s.i.length} done</small></span></button></li>`}).join('')}</ol></div>`).join('');
+ const done=S.filter(s=>cnt(s)==s.i.length).length;
+ document.getElementById('pDone').textContent=done;
+ document.getElementById('pOf').textContent=done==S.length?'of 12 steps. Campaign live.':'of 12 steps complete';
+ document.getElementById('pBar').style.width=(done/S.length*100)+'%';
+ const nb=document.getElementById('goNext');nb.textContent=next?`Next: step ${next.no}, ${next.k}`:'All steps done';nb.disabled=!next;
+ S.forEach(s=>{const c=cnt(s);document.getElementById('c-'+s.id).textContent=`${c}/${s.i.length}`;document.getElementById(s.id).classList.toggle('done',c==s.i.length)});
+};
+const sync=()=>{document.querySelectorAll('.ck input').forEach(b=>b.checked=!!st[b.dataset.k]);drawMap()};
+document.getElementById('steps').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;if(e.target.checked)st[k]=1;else delete st[k];save();drawMap()});
+ph.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)document.getElementById(b.dataset.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+document.getElementById('goNext').addEventListener('click',()=>{const n=S.find(s=>cnt(s)<s.i.length);if(n)document.getElementById(n.id).scrollIntoView({behavior:'smooth'})});
+const rb=document.getElementById('reset');let arm=0;
+rb.addEventListener('click',()=>{if(!arm){arm=1;rb.textContent='Tap again to clear';setTimeout(()=>{arm=0;rb.textContent='Reset ticks'},3000);return}st={};save();sync();arm=0;rb.textContent='Reset ticks'});
+
+const $=id=>document.getElementById(id);
+const usd=v=>isFinite(v)?'$'+v.toLocaleString(undefined,{maximumFractionDigits:v<100?2:0,minimumFractionDigits:v<100?2:0}):'n/a';
+const calc=()=>{const a=+$('bAov').value,m=+$('bMar').value,c=+$('bCpa').value,n=Math.max(1,+$('bSets').value||1);
+ const be=a*m/100;$('oBe').textContent=usd(be);$('oBr').textContent=m>0?(100/m).toFixed(2)+'×':'n/a';$('oTr').textContent=c>0?(a/c).toFixed(2)+'×':'n/a';
+ const d=c*50/7;$('oDay').textContent=usd(d);$('oLean').textContent=usd(c*10/7);$('oMon').textContent=usd(d*n*30.4);
+ $('oV').textContent=!(c>0&&a>0)?'Enter an order value and target CPA.':c>be?`Your target CPA is above break-even by ${usd(c-be)}. Each first order loses money unless repeat purchases make it back.`:`Target CPA leaves ${usd(be-c)} profit per first order. If the full budget is out of reach, run fewer ad sets or optimise for AddToCart first.`};
+['bAov','bMar','bCpa','bSets'].forEach(i=>$(i).addEventListener('input',calc));calc();
+
+const clean=v=>v.trim().replace(/\s+/g,'-')||'x';
+const ym=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const names=()=>{const b=clean($('nB').value),o=$('nO').value.toUpperCase().replace(/\s+/g,'-'),a=clean($('nA').value),f=clean($('nF').value),c=clean($('nC').value),t=$('nT').value;
+ $('nOut1').textContent=`${b}_${o}_${f}_${ym()}`;$('nOut2').textContent=`${b}_${a}_Adv+placements`;$('nOut3').textContent=`${c}_${t}_v1`};
+['nB','nO','nA','nF','nC','nT'].forEach(i=>$(i).addEventListener('input',names));names();
+
+const utm=()=>{const pairs=[['utm_source',$('uS').value],['utm_medium',$('uM').value],['utm_campaign',$('uC').value],['utm_content',$('uN').value],['utm_term',$('uT').value]].filter(p=>p[1].trim());
+ const q=pairs.map(p=>p[0]+'='+(/^\{\{.*\}\}$/.test(p[1].trim())?p[1].trim():encodeURIComponent(p[1].trim()))).join('&');
+ $('uOut').textContent=q||'Add at least one parameter';const u=$('uU').value.trim();$('uFull').textContent=u?(u+(u.includes('?')?'&':'?')+q):'Add a landing page'};
+['uU','uS','uM','uC','uN','uT'].forEach(i=>$(i).addEventListener('input',utm));utm();
+
+const copy=(txt,msg)=>{const done=ok=>{$(msg).textContent=ok?'Copied':'Copy blocked here; select the text above instead';setTimeout(()=>$(msg).textContent='',2500)};
+ try{navigator.clipboard.writeText(txt).then(()=>done(1),()=>done(0))}catch(e){done(0)}};
+$('nCopy').addEventListener('click',()=>copy([$('nOut1').textContent,$('nOut2').textContent,$('nOut3').textContent].join('\n'),'nMsg'));
+$('uCopy').addEventListener('click',()=>copy($('uOut').textContent,'uMsg'));
+
+sync();
+}
+</script>
+</body>
+</html>
