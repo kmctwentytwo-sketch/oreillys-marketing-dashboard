@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta Ads Playbook</title>
+<meta name="claude:search" content="An interactive playbook for setting up Meta (Facebook and Instagram) ads for different customer sets: new customers, warm visitors who have not bought, and past customers, each with image or video creative. Pick a cell in a three-by-two matrix to get a field-by-field Ads Manager recipe with checkboxes, audience exclusions, a budget splitter, creative briefs and fill-in ad copy templates. Styled like an engineering build sheet in cobalt and white.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an operator's recipe card, followed field by field inside Ads Manager
+   IDEA a build sheet with a selector matrix: rows are customer sets, columns are creative types
+   PICTURE the 3x2 matrix itself, with the customer journey and its exclusions drawn above it
+   COLOUR cobalt strip, white sheets, pale cobalt zones, black ink, orange for warnings and exclusions
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT laptop: strip, journey + matrix, then recipe tables left with brief and copy right; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e9edff);--mut:light-dark(#4a5170,#a3abc9);--zone:light-dark(#eef2ff,#10162b);--pan:light-dark(#ffffff,#131a33);--line:light-dark(#d5dcf5,#27304f);--co:light-dark(#1240e0,#5b7cff);--hot:light-dark(#d9430e,#ff7a45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:#1240e0;color:#fff;padding-bottom:28px}
+.strip h1{font-size:clamp(32px,4.6vw,50px);text-wrap:balance;max-width:20ch}
+.strip p{margin:12px 0 0;max-width:68ch;color:#dfe6ff}
+.zone{background:var(--zone)}
+.journey{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:18px}
+.jn{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.jn b{font:600 17px "Space Grotesk",sans-serif;display:block}
+.jn span{font-size:13px;color:var(--mut)}
+.arr{font-size:13px;color:var(--mut);text-align:center;line-height:1.3}
+.arr i{display:block;font-style:normal;font-size:20px;color:var(--co)}
+.mx{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mh{font:600 14px Inter,sans-serif;color:var(--mut);padding:0 4px;align-self:end}
+.rh{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px}
+.rh b{font:600 18px "Space Grotesk",sans-serif;display:block}
+.rh span{font-size:13px;color:var(--mut)}
+.cell{text-align:left;background:var(--pan);border:2px solid var(--line);border-radius:10px;padding:14px;color:var(--ink);font:15px/1.4 Inter,sans-serif;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.cell:hover{border-color:var(--co)}
+.cell h3{font-size:18px}
+.cell small{color:var(--mut);font-size:13px}
+.cell .pb{height:6px;border-radius:3px;background:var(--line);margin-top:auto;overflow:hidden}
+.cell .pb i{display:block;height:100%;background:var(--co)}
+.cell.on{background:var(--co);border-color:var(--co);color:#fff}
+.cell.on small{color:#dfe6ff}.cell.on .pb{background:rgba(255,255,255,.3)}.cell.on .pb i{background:#fff}
+.cell:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.mnote{margin:14px 0 0;font-size:15px}
+.mnote b{color:var(--co)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ch{padding:16px 20px;background:var(--zone);border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ch h2{font-size:clamp(22px,2.6vw,30px)}
+.ch p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.ch .cnt{margin-left:auto;font:600 15px "Space Grotesk",sans-serif;color:var(--co);white-space:nowrap}
+.cb{padding:6px 20px 20px}
+.grp{font:600 15px Inter,sans-serif;color:var(--co);margin:18px 0 4px;display:flex;justify-content:space-between;gap:10px}
+.grp span{color:var(--mut);font-weight:500;font-size:13px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{border-top:1px solid var(--line)}
+.rows label{display:grid;grid-template-columns:22px minmax(0,11em) minmax(0,1fr);gap:12px;padding:10px 0;cursor:pointer;align-items:start}
+.rows .f{font-weight:600;font-size:15px}
+.rows .v{font-size:15px}
+.rows .v small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.x{color:var(--hot);font-weight:600}
+input[type=checkbox]{appearance:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--mut);border-radius:5px;background:var(--pan);cursor:pointer;display:grid;place-items:center}
+input[type=checkbox]:checked{background:var(--co);border-color:var(--co)}
+input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.rows input:checked~.f,.rows input:checked~.v{color:var(--mut)}
+.side{display:grid;gap:18px}
+.tool{background:var(--zone);border:1px solid var(--line);border-radius:12px;padding:18px}
+.tool h3{font-size:20px;margin-bottom:6px}
+.tool p{margin:0 0 10px;font-size:15px}
+.note{font-size:13px;color:var(--mut)}
+.tool ul{margin:0 0 4px;padding-left:20px}
+.tool li{margin:4px 0}
+.fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.fl label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.fl .w{grid-column:1/-1}
+input[type=text],input[type=number]{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--pan);color:var(--ink);width:100%}
+.tp{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}
+.tp small{color:var(--mut);font-size:13px}
+.tp div{white-space:pre-line;margin:4px 0 8px}
+.tp .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--co)}
+.kv{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0 0;margin-top:8px}
+.kv b{font:600 20px "Space Grotesk",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.warn{margin:12px 0 0;padding:12px 14px;border-left:3px solid var(--hot);background:color-mix(in srgb,var(--hot) 8%,var(--pan));font-size:15px}
+.warn b{color:var(--hot)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 14px Inter,sans-serif;color:var(--mut)}
+td code{font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.watch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:14px}
+.watch div{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px}
+.watch b{display:block;font:600 16px "Space Grotesk",sans-serif;margin-bottom:4px}
+h2.sec{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+.lede{margin:0 0 16px;max-width:70ch}
+.foot{font-size:14px;color:var(--mut)}
+.foot a{color:var(--co)}
+@media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.journey{grid-template-columns:minmax(0,1fr)}.arr i{transform:rotate(90deg)}.mx{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mh.c0{display:none}.rh{grid-column:1/-1}}
+@media(max-width:600px){.rows label{grid-template-columns:22px minmax(0,1fr)}.rows .v{grid-column:2}.fl{grid-template-columns:minmax(0,1fr)}.cb{padding:4px 14px 16px}.ch{padding:14px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left;flex:none}.cell{min-height:100px;padding:12px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band strip">
+  <div class="wrap">
+    <h1>Meta ad playbook by customer set</h1>
+    <p>Pick who you're reaching and what creative you're using. You get the exact settings for every Ads Manager field, the audiences to include and exclude, a creative brief and ready-to-edit copy. Tick each field as you set it. Your ticks are saved in this browser.</p>
+  </div>
+</header>
+
+<section class="band zone" aria-label="Choose a recipe">
+  <div class="wrap">
+    <div class="journey">
+      <div class="jn"><b>New customers</b><span>Never visited or bought</span></div>
+      <div class="arr"><i>→</i>visits or engages</div>
+      <div class="jn"><b>Warm, not bought</b><span>Visited, engaged or watched</span></div>
+      <div class="arr"><i>→</i>buys</div>
+      <div class="jn"><b>Past customers</b><span>Bought at least once</span></div>
+    </div>
+    <div class="mx" id="mx"></div>
+    <p class="mnote"><b>How to read this:</b> the row (customer set) decides the campaign and ad set. The column (image or video) decides the ad. Running both formats inside the same ad set is normal and usually best: Meta shows each person the one that works for them. New and warm campaigns both exclude past customers, and the past-customer campaign skips anyone who bought in the last 14 days, so buyers only see ads written for buyers.</p>
+  </div>
+</section>
+
+<section class="band" aria-label="One-time setup">
+  <div class="wrap two">
+    <div>
+      <h2 class="sec">First, build these audiences once</h2>
+      <p class="lede">Every recipe uses them. In Ads Manager go to Audiences → Create audience → Custom audience, and use these exact names so the recipes match.</p>
+      <div class="card"><div class="cb"><ul class="rows" id="aud"></ul></div></div>
+      <p class="warn"><b>Two notes.</b> Video viewer audiences fill up only after your first video ads have run, so add that one later. If your account shows Audience segments under Advertising settings, set "existing customers" to the purchaser and customer list audiences: Meta then reports new and returning results separately.</p>
+    </div>
+    <div class="tool">
+      <h3>Split your daily budget</h3>
+      <p>A common starting split. Move it once you see where purchases come from cheapest.</p>
+      <div class="fl">
+        <label class="w">Total daily budget ($)<input type="number" id="bt" value="100" min="0"></label>
+        <label>New (%)<input type="number" id="b1" value="75" min="0" max="100"></label>
+        <label>Warm (%)<input type="number" id="b2" value="18" min="0" max="100"></label>
+        <label>Past customers (%)<input type="number" id="b3" value="7" min="0" max="100"></label>
+      </div>
+      <div class="kv"><span>NEW campaign</span><b id="o1"></b></div>
+      <div class="kv"><span>WARM campaign</span><b id="o2"></b></div>
+      <div class="kv"><span>PAST campaign</span><b id="o3"></b></div>
+      <p class="note" id="bw" style="margin-top:10px"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band zone" aria-label="Recipe">
+  <div class="wrap two">
+    <article class="card" id="recipe"></article>
+    <aside class="side" id="side"></aside>
+  </div>
+  <div class="wrap"><div class="watch" id="watch"></div></div>
+</section>
+
+<footer class="band foot">
+  <div class="wrap">Ads Manager labels change often; these match the interface as of December 2026. If a field is named slightly differently, look for the same setting. Back to the full setup guide: <a href="https://claude.ai/artifact/GiMvhVTXnJV3R2KXh2mnmj">Meta Ads SOP</a>.</div>
+</footer>
+
+<script>
+{
+const AUD=[
+ ['WEB_Visitors_180d','Website → All website visitors → last 180 days'],
+ ['WEB_ATC_30d','Website → AddToCart event → last 30 days (optional, for cart reminders)'],
+ ['WEB_Purchasers_180d','Website → Purchase event → last 180 days'],
+ ['WEB_Purchasers_14d','Website → Purchase event → last 14 days (keeps brand-new buyers out of ads)'],
+ ['LIST_Customers_All','Customer list upload, or your store\'s customer sync, with every past customer'],
+ ['ENG_FB_IG_90d','Facebook Page + Instagram account → everyone who engaged → last 90 days'],
+ ['VID_50pct_30d','Video → people who watched at least 50% → last 30 days (after video ads run)']];
+
+const SEG={
+new:{n:'New customers',c:'NEW',d:'Broad reach. Excludes everyone who has bought.',cta:'Shop now',pct:'b1',
+ camp:[['Objective','Sales','Meta looks for buyers, not just clickers.'],
+  ['Setup','Manual sales campaign','So you control exclusions. Advantage+ setup also works for new customers if you prefer its existing-customer budget cap.'],
+  ['Special ad category','None','Only declare one for credit, jobs, housing or politics.'],
+  ['Budget','Advantage+ campaign budget, the NEW amount from the splitter','Meta moves spend to whichever ad set wins.'],
+  ['Campaign name','NEW_Sales_Prospecting_'+'{ym}','']],
+ set:[['Conversion location','Website',''],
+  ['Performance goal','Maximise number of conversions',''],
+  ['Dataset and event','Your pixel → Purchase',''],
+  ['Bid strategy','Highest volume','Add a cost per result goal only after two weeks of data.'],
+  ['Audience','Advantage+ audience on, no suggestions needed','Your creative and pixel do the targeting.'],
+  ['Locations and age','Where you ship; minimum age only if your product needs it',''],
+  ['Exclude','!WEB_Purchasers_180d and LIST_Customers_All','Stops you paying to win people who already bought.'],
+  ['Placements','Advantage+ placements',''],
+  ['Ad set name','NEW_Broad_AdvAud_ExclCust','']],
+ watch:[['Cost per purchase','Judge against your break-even CPA after 7 days, not day by day.'],['Link CTR by ad','Turn off ads that have spent about 2× target CPA without a sale.'],['Frequency','Roughly above 2.5 in a week usually means the creative is wearing out.'],['Hook rate (video)','3-second plays ÷ impressions. Weak openings show up here first.']]},
+warm:{n:'Warm, not bought',c:'WARM',d:'Visited, engaged or watched. Excludes buyers.',cta:'Shop now',pct:'b2',
+ camp:[['Objective','Sales',''],
+  ['Setup','Manual sales campaign','Keeps delivery inside your warm audiences.'],
+  ['Special ad category','None',''],
+  ['Budget','Ad set budget, the WARM amount from the splitter','Small audiences need small budgets; start around $10–30 a day.'],
+  ['Campaign name','WARM_Sales_Retargeting_{ym}','']],
+ set:[['Conversion location','Website',''],
+  ['Performance goal','Maximise number of conversions',''],
+  ['Dataset and event','Your pixel → Purchase',''],
+  ['Bid strategy','Highest volume',''],
+  ['Audience','Switch to original audience options (Advantage+ audience off)','Otherwise Meta may expand to strangers and this stops being retargeting.'],
+  ['Include','WEB_Visitors_180d, ENG_FB_IG_90d, VID_50pct_30d','Everyone who has shown interest.'],
+  ['Exclude','!WEB_Purchasers_180d and LIST_Customers_All','They belong in the PAST campaign.'],
+  ['Locations and age','Where you ship; leave age wide; no detailed targeting',''],
+  ['Placements','Advantage+ placements',''],
+  ['Ad set name','WARM_Visitors-Engagers_ExclCust','']],
+ watch:[['Cost per purchase','Should come in below your NEW campaign. If not, the offer or landing page is the problem.'],['Frequency','3–6 a week is normal for small warm audiences. Refresh ads when CTR starts falling.'],['Audience size','Under about 1,000 people delivers poorly. Widen to 180 days or add engagers.'],['Spend','If it can\'t spend the budget, the audience is used up. Lower the budget rather than widening targeting.']]},
+past:{n:'Past customers',c:'PAST',d:'Bought before. Excludes buyers from the last 14 days.',cta:'Shop now',pct:'b3',
+ camp:[['Objective','Sales',''],
+  ['Setup','Manual sales campaign',''],
+  ['Special ad category','None',''],
+  ['Budget','Ad set budget, the PAST amount from the splitter','Keep it modest; email and SMS often reach these people for free.'],
+  ['Campaign name','PAST_Sales_Retention_{ym}','']],
+ set:[['Conversion location','Website',''],
+  ['Performance goal','Maximise number of conversions, or value if Purchase sends value',''],
+  ['Dataset and event','Your pixel → Purchase',''],
+  ['Bid strategy','Highest volume',''],
+  ['Audience','Original audience options (Advantage+ audience off)',''],
+  ['Include','LIST_Customers_All and WEB_Purchasers_180d','Both together cover buyers your pixel missed.'],
+  ['Exclude','!WEB_Purchasers_14d','Nobody wants an ad for something they bought on Tuesday.'],
+  ['Locations and age','Where you ship; no other targeting',''],
+  ['Placements','Advantage+ placements',''],
+  ['Ad set name','PAST_Customers_Excl14d','']],
+ watch:[['ROAS','Usually your highest. Compare with what email and SMS already earn from the same people.'],['Frequency','Keep it gentle. Past customers tire of brands that nag.'],['Exclusion check','Spot-check that recent buyers aren\'t seeing ads (Breakdown → audience segments if available).'],['List size','Customer lists under about 1,000 matched people deliver slowly. Re-upload monthly.']]}};
+
+const FMT={
+image:{n:'Image',rows:[['Format','Single image; carousel when showing 3+ products',''],
+  ['Media','Two versions: 4:5 (1080×1350) and 9:16 (1080×1920)','Feeds use 4:5; Stories and Reels use 9:16.'],
+  ['Placement customisation','9:16 to Stories and Reels, 4:5 to feeds','Stops Meta auto-cropping your image.'],
+  ['Text on the image','Under about 7 words, kept out of the top 14% and bottom 35% on 9:16',''],
+  ['Primary text','Template A or B from the Ad copy panel','About 125 characters show before "See more".'],
+  ['Headline','Matching headline from the Ad copy panel, under 40 characters',''],
+  ['Call to action','{cta}',''],
+  ['Destination','The page that shows exactly what the image shows, plus your URL parameters',''],
+  ['Advantage+ creative','Review each enhancement; turn off any that add text or change your image in ways you don\'t want',''],
+  ['Ads in this ad set','3–6, each a different concept from the brief','']]},
+video:{n:'Video',rows:[['Format','Single video',''],
+  ['Media','9:16 master (1080×1920) plus a 4:5 cut (1080×1350)',''],
+  ['Length','{len}',''],
+  ['Opening','A face, movement or the result within 3 seconds; no logo-only intro',''],
+  ['Captions','Burned in, or auto captions checked for errors','Most people watch on mute.'],
+  ['Thumbnail','A clear frame of the product or a face',''],
+  ['Primary text','Template A or B from the Ad copy panel',''],
+  ['Headline','Matching headline from the Ad copy panel, under 40 characters',''],
+  ['Call to action','{cta}',''],
+  ['Destination','The page the video sells, plus your URL parameters',''],
+  ['Ads in this ad set','3–6, each a different concept from the brief','']]}};
+
+const C={
+'new-image':{len:'',brief:'One clear idea per image: the product doing its job, big enough to read on a phone.',con:['Product in use, in a real setting','Problem and solution, side by side','A real customer review as a quote card','Your product next to the usual alternative'],
+ p:['{problem}? Meet {product}. {benefit}.\n\n{proof}. {offer}.','{benefit}, without the hassle. {proof}. {offer}.'],h:['{benefit}','{offer}']},
+'new-video':{len:'15–30 seconds: hook 0–3s, demo to 12s, proof to 22s, offer and CTA to finish',brief:'Show it working. Open on the problem or the result, not the logo.',con:['Customer or creator testimonial, filmed on a phone','Straight product demo','Founder explains why it exists','Unboxing and first use'],
+ p:['{problem}? Watch how {product} sorts it. {offer}.','{proof}. See why people switch to {product}. {offer}.'],h:['{benefit}','{offer}']},
+'warm-image':{len:'',brief:'They already know you. Answer the reason they didn\'t buy.',con:['Star rating or review card','Guarantee, shipping and returns facts','Best-sellers carousel','Catalog ad showing products they viewed (if your catalog is connected)'],
+ p:['Still thinking about {product}? {proof}. {offer}.','{benefit}. Here\'s what customers say: {proof}. {offer}.'],h:['Still deciding? {offer}','{proof}']},
+'warm-video':{len:'6–15 seconds; skip the intro, they already know you',brief:'Shorter and more direct than prospecting. One objection per video.',con:['A common question, answered on camera','Testimonial cut down to the best line','Close-up of product detail and quality','Behind the scenes: how it\'s made or packed'],
+ p:['Got a question about {product}? This answers the big one. {offer}.','Real customers, real results: {proof}. {offer}.'],h:['Still deciding? {offer}','{benefit}']},
+'past-image':{len:'',brief:'Show what\'s new or what goes with what they bought. Never the item they just bought.',con:['New arrivals carousel','A product that pairs with their last order','Restock reminder timed to how long the product lasts','Customer-only perk: early access or loyalty reward'],
+ p:['Thanks for being a customer. New for you: {product}. {benefit}. {offer}.','Running low? Reorder {product} in a couple of taps. {offer}.'],h:['New for customers: {product}','{offer}']},
+'past-video':{len:'6–15 seconds; feels like a thank-you, not a pitch',brief:'Warm and familiar. Talk to them like someone who already said yes.',con:['New product reveal','How to get more from what they bought','Founder thank-you','Montage of customer photos and videos (with permission)'],
+ p:['You already know us. Here\'s what\'s new: {product}. {offer}.','Get more from your order: {benefit} with {product}. {offer}.'],h:['New for customers: {product}','{offer}']}};
+
+let st={};try{st=JSON.parse(localStorage.getItem('metaAdsPlaybook.v1')||'{}')}catch(e){st={}}
+const save=()=>{try{localStorage.setItem('metaAdsPlaybook.v1',JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const d=new Date(),ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+let cur='new-image';
+const keysFor=k=>{const [s,f]=k.split('-');return [...SEG[s].camp.map((_,i)=>s+':c:'+i),...SEG[s].set.map((_,i)=>s+':s:'+i),...FMT[f].rows.map((_,i)=>k+':a:'+i)]};
+const prog=k=>{const ks=keysFor(k);return [ks.filter(x=>st[x]).length,ks.length]};
+
+const drawMx=()=>{$('mx').innerHTML='<div class="mh c0">Customer set</div><div class="mh">Image ads</div><div class="mh">Video ads</div>'+Object.entries(SEG).map(([s,g])=>`<div class="rh"><b>${g.n}</b><span>${g.d}</span></div>`+['image','video'].map(f=>{const k=s+'-'+f,[a,b]=prog(k);return `<button class="cell${k==cur?' on':''}" data-k="${k}" aria-pressed="${k==cur}"><h3>${g.n} × ${FMT[f].n}</h3><small>${f=='image'?'4:5 + 9:16 stills':'9:16 + 4:5, '+C[k].len.split(';')[0].split(':')[0]}</small><small>${a} of ${b} fields set</small><span class="pb"><i style="width:${a/b*100}%"></i></span></button>`}).join('')).join('')};
+
+$('aud').innerHTML=AUD.map((a,i)=>`<li><label><input type="checkbox" data-k="aud:${i}"><span class="f"><code>${a[0]}</code></span><span class="v">${a[1]}</span></label></li>`).join('');
+
+const fill=t=>t.replace('{ym}',ym).replace('{cta}',SEG[cur.split('-')[0]].cta).replace('{len}',C[cur].len);
+const row=(r,k)=>{const v=fill(r[1]);const val=v[0]=='!'?`<span class="x">Exclude</span> ${esc(v.slice(1))}`:esc(v);return `<li><label><input type="checkbox" data-k="${k}"><span class="f">${r[0]}</span><span class="v">${val}${r[2]?`<small>${r[2]}</small>`:''}</span></label></li>`};
+
+const P={product:'Trailcore boots',benefit:'Dry feet on every hike',problem:'Soggy socks by mile two',proof:'Rated 4.8 stars by 1,200 customers',offer:'Free shipping this week'};
+const tpl=t=>t.replace(/\{(\w+)\}/g,(m,n)=>P[n]!=null?P[n]:m);
+
+const drawRecipe=()=>{const [s,f]=cur.split('-'),g=SEG[s],c=C[cur],[a,b]=prog(cur);
+ $('recipe').innerHTML=`<div class="ch"><div><h2>${g.n} × ${FMT[f].n}</h2><p>Set each field in Ads Manager, then tick it.</p></div><div class="cnt" id="rc">${a}/${b}</div></div><div class="cb">
+ <div class="grp">Campaign<span>shared by image and video</span></div><ul class="rows">${g.camp.map((r,i)=>row(r,s+':c:'+i)).join('')}</ul>
+ <div class="grp">Ad set<span>shared by image and video</span></div><ul class="rows">${g.set.map((r,i)=>row(r,s+':s:'+i)).join('')}</ul>
+ <div class="grp">Ad<span>${FMT[f].n.toLowerCase()} only</span></div><ul class="rows">${FMT[f].rows.map((r,i)=>row(r,cur+':a:'+i)).join('')}</ul>
+ <p class="note" style="margin-top:12px">Ad name pattern: <code>${g.c}_${FMT[f].n}_Concept-name_v1</code></p></div>`;
+ $('side').innerHTML=`<div class="tool"><h3>Creative brief</h3><p>${c.brief}</p>${c.len?`<p><b>Length:</b> ${c.len}</p>`:''}<p><b>Make one ad from each concept:</b></p><ul>${c.con.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="tool"><h3>Ad copy</h3><p class="note">Sample text below; type your own and every template updates. Only use proof you can back up.</p>
+ <div class="fl">${Object.keys(P).map(n=>`<label${n=='proof'?' class="w"':''}>${{product:'Product',benefit:'Main benefit',problem:'Problem it solves',proof:'Real proof point',offer:'Offer'}[n]}<input type="text" data-p="${n}" value="${esc(P[n])}"></label>`).join('')}</div>
+ <div id="tps"></div></div>`;
+ drawTps();
+ $('watch').innerHTML=`<div style="grid-column:1/-1;background:none;border:0;padding:0"><h2 class="sec">After 7 days, check these</h2></div>`+g.watch.map(w=>`<div><b>${w[0]}</b>${w[1]}</div>`).join('');
+ document.querySelectorAll('input[data-k]').forEach(x=>x.checked=!!st[x.dataset.k]);};
+
+const drawTps=()=>{const c=C[cur];$('tps').innerHTML=['A','B'].map((L,i)=>{const p=tpl(c.p[i]),h=tpl(c.h[i]);return `<div class="tp"><small>Primary text ${L}</small><div>${esc(p)}</div><small>Headline ${L} · ${h.length} characters${h.length>40?' (shorten it)':''}</small><div>${esc(h)}</div><div class="row"><span class="note" id="m${i}"></span><button class="btn" data-copy="${i}">Copy ${L}</button></div></div>`}).join('')};
+
+const drawB=()=>{const t=+$('bt').value||0,v=['b1','b2','b3'].map(i=>+$(i).value||0),sum=v[0]+v[1]+v[2];
+ v.forEach((p,i)=>$('o'+(i+1)).textContent='$'+(t*p/100).toLocaleString(undefined,{maximumFractionDigits:2})+' / day');
+ $('bw').textContent=sum!=100?`Your percentages add to ${sum}%, not 100%.`:'Example split: new 75%, warm 18%, past customers 7%.'};
+['bt','b1','b2','b3'].forEach(i=>$(i).addEventListener('input',drawB));drawB();
+
+const pick=k=>{if(!C[k])k='new-image';cur=k;drawMx();drawRecipe()};
+$('mx').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;if(location.hash.slice(1)!=b.dataset.k)location.hash=b.dataset.k;else pick(b.dataset.k);$('recipe').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+addEventListener('hashchange',()=>pick(location.hash.slice(1)));
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;if(e.target.checked)st[k]=1;else delete st[k];save();if(!k.startsWith('aud')){drawMx();const [a,b]=prog(cur);$('rc').textContent=a+'/'+b}});
+$('side').addEventListener('input',e=>{const n=e.target.dataset.p;if(n){P[n]=e.target.value;drawTps()}});
+$('side').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const i=+b.dataset.copy,c=C[cur],txt=tpl(c.p[i])+'\n\nHeadline: '+tpl(c.h[i]),m=$('m'+i);
+ const done=ok=>{m.textContent=ok?'Copied':'Copy blocked; select the text instead';setTimeout(()=>m.textContent='',2500)};
+ try{navigator.clipboard.writeText(txt).then(()=>done(1),()=>done(0))}catch(err){done(0)}});
+pick(location.hash.slice(1)||'new-image');
+}
+</script>
+</body>
+</html>
